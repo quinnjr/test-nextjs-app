@@ -1,16 +1,17 @@
-import { User } from '@prisma/client';
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import type { User } from '@prisma/client';
+import { ChangeDetectionStrategy, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Observable } from 'rxjs';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 import { initFlowbite } from 'flowbite';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HttpClientModule, CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [RouterOutlet, CommonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -18,10 +19,13 @@ export class AppComponent implements OnInit {
   public title = 'test-angular-ssr';
   public users?: Observable<User[]>;
 
+  private readonly platformId = inject(PLATFORM_ID);
+
   constructor(private readonly http: HttpClient) {}
 
   public ngOnInit() {
-    if (document) {
+    // There is no document while Angular renders on the server.
+    if (isPlatformBrowser(this.platformId)) {
       initFlowbite();
     }
 
