@@ -12,6 +12,8 @@ describe('DatabaseService', () => {
     service = module.get<DatabaseService>(DatabaseService);
   });
 
+  afterEach(() => service.$disconnect());
+
   it('should be defined', () => {
     expect(service).toBeDefined();
   });

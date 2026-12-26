@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: test-angular-ssr
+            run: pnpm build && pnpm test --watch=false
+          - app: test-next
+            run: pnpm lint && pnpm build
+          - app: test-nest-express
+            run: pnpm build && pnpm test
+          - app: test-nest-fastify
+            run: pnpm build && pnpm test
+          # These two run through ts-node and have no build, so type-check them with
+          # the options ts-node uses.
+          - app: test-express
+            run: pnpm exec tsc --noEmit --strict --skipLibCheck --esModuleInterop --module nodenext --moduleResolution nodenext --target es2022 index.ts
+          - app: test-fastify
+            run: pnpm exec tsc --noEmit --strict --skipLibCheck --esModuleInterop --module nodenext --moduleResolution nodenext --target es2022 index.ts
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: 1
+    services:
+      # The Nest database tests connect to it.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: ${{ matrix.run }}

@@ -10,7 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@fastify/cors": "^9.0.0",
+    "@fastify/cors": "^11.0.0",
     "@prisma/client": "^5.8.1",
     "dotenv": "^16.4.1",
     "fastify": "^5.12.6",

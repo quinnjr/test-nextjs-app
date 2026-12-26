@@ -1,14 +1,17 @@
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
-import * as eslintrc from '@eslint/eslintrc';
 
-export default [
+export default defineConfig([
+  ...nextVitals,
   {
-    languageOptions: {
-      globals: eslintrc.Legacy.environments.get('es2024')
-    },
     plugins: {
       unicorn: eslintPluginUnicorn
     },
-    extends: 'next/core-web-vitals'
-  }
-]
+    settings: {
+      // eslint-plugin-react can't detect the version under ESLint 10.
+      react: { version: '18.3' }
+    }
+  },
+  globalIgnores(['.next/**', '.flowbite-react/**', 'next-env.d.ts'])
+]);

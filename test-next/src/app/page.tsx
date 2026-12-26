@@ -2,7 +2,7 @@
 
 import type { User } from '@prisma/client';
 import React, { useEffect, useState } from 'react';
-import { Table } from 'flowbite-react';
+import { Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from 'flowbite-react';
 
 export default function Home() {
   const [users, setUsers] = useState<User[]>([]);
@@ -21,20 +21,22 @@ export default function Home() {
   return (
     <div>
       <Table>
-        <Table.Head>
-          <Table.HeadCell>ID</Table.HeadCell>
-          <Table.HeadCell>First Name</Table.HeadCell>
-          <Table.HeadCell>Last Name</Table.HeadCell>
-        </Table.Head>
-        <Table.Body>
+        <TableHead>
+          <TableRow>
+            <TableHeadCell>ID</TableHeadCell>
+            <TableHeadCell>First Name</TableHeadCell>
+            <TableHeadCell>Last Name</TableHeadCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {users.map((user: any) => (
-              <Table.Row key={user.id}>
-                <Table.Cell>{user.id}</Table.Cell>
-                <Table.Cell>{user.firstName}</Table.Cell>
-                <Table.Cell>{user.lastName}</Table.Cell>
-              </Table.Row>
+              <TableRow key={user.id}>
+                <TableCell>{user.id}</TableCell>
+                <TableCell>{user.firstName}</TableCell>
+                <TableCell>{user.lastName}</TableCell>
+              </TableRow>
           ))}
-        </Table.Body>
+        </TableBody>
       </Table>
     </div>
   );
